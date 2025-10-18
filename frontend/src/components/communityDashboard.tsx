@@ -5,6 +5,7 @@ import LoaderOverlay from "./Loader";
 import { logoutRequest } from "../utils/logout";
 import ThemeToggle from "./ThemeToggle";
 import { useProAlert } from "../context/ProAlertContext";
+import { Expand, Minimize } from "lucide-react";
 import config from "../config";
 
 interface Event {
@@ -81,9 +82,12 @@ const CommunityDashboard = () => {
   });
   const [currentConversation, setCurrentConversation] = useState<Conversation | null>(null);
   const [newMessage, setNewMessage] = useState("");
+  const [isChatFullscreen, setIsChatFullscreen] = useState(false);
   const navigate = useNavigate();
   const proAlert = useProAlert();
-
+  const toggleChatFullscreen = () => {
+  setIsChatFullscreen(!isChatFullscreen);
+};
   // Fetch community data on component mount
   useEffect(() => {
     fetchCommunityData();
@@ -500,23 +504,37 @@ const CommunityDashboard = () => {
 
       {/* Real Chat Modal */}
       {selectedMember && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-slate-900 rounded-xl p-6 w-full max-w-md">
+        <div className={`fixed ${isChatFullscreen ? 'inset-0 z-50' : 'inset-0 bg-black/50 flex items-center justify-center z-50'}`}>
+          <div className={`bg-slate-900 rounded-xl p-6 ${isChatFullscreen ? 'w-full h-full rounded-none' : 'w-full max-w-md'}`}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-white font-semibold text-lg">Chat with {selectedMember.name}</h3>
-              <button 
-                className="text-gray-400 hover:text-white" 
-                onClick={() => {
-                  setSelectedMember(null);
-                  setCurrentConversation(null);
-                }}
-              >
-                ✕
-              </button>
+              <div className="flex items-center gap-2">
+                {/* Fullscreen Toggle Button */}
+                <button 
+                  onClick={toggleChatFullscreen}
+                  className="text-gray-400 hover:text-cyan-400 transition-colors p-1"
+                  title={isChatFullscreen ? "Minimize" : "Expand to full screen"}
+                >
+                  {isChatFullscreen ? <Minimize size={18} /> : <Expand size={18} />}
+                </button>
+                {/* Close Button */}
+                <button 
+                  className="text-gray-400 hover:text-white transition-colors p-1"
+                  onClick={() => {
+                    setSelectedMember(null);
+                    setCurrentConversation(null);
+                    setIsChatFullscreen(false);
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
             </div>
             
-            {/* Messages Container */}
-            <div className="h-64 bg-white/5 rounded-lg p-4 mb-4 overflow-y-auto">
+            {/* Messages Container - Updated for fullscreen */}
+            <div className={`bg-white/5 rounded-lg p-4 mb-4 overflow-y-auto ${
+              isChatFullscreen ? 'h-[calc(100vh-180px)]' : 'h-64'
+            }`}>
               {currentConversation?.messages.length === 0 ? (
                 <p className="text-gray-400 text-sm italic text-center">No messages yet. Start the conversation!</p>
               ) : (
